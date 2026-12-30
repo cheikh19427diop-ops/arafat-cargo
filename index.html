@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borom Guangzhou Tracking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+:root{--navy:#081827;--navy2:#12334a;--gold:#c8a96b;--cream:#f5f3ee;--ink:#152333;--muted:#778493;--line:#e5e8eb;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}
+header{background:linear-gradient(115deg,#071725,#12334a);color:#fff;padding:20px max(20px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.mark{width:43px;height:43px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:22px}.brand b{display:block;letter-spacing:2px;font-size:13px}.brand small{font-size:9px;letter-spacing:2px;color:#c9d1d8}
+nav{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:11px 15px;font:600 13px 'DM Sans';cursor:pointer}.nav{background:transparent;color:#fff;border:1px solid #ffffff44}.nav.active,.primary{background:var(--gold);color:#111f2a}.secondary{background:#e9edf0;color:var(--ink)}.danger{background:#fbe8e6;color:#a33}
+main{max-width:1120px;margin:auto;padding:30px 20px 65px}.hero{background:linear-gradient(120deg,#102b40,#173f55);border-radius:20px;padding:32px;color:white}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:700}.hero h1{font:700 clamp(29px,4vw,44px) 'Playfair Display';margin:12px 0}.hero p{color:#d3dce3;line-height:1.7;max-width:650px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 8px 25px #14283a08}.section{margin-top:22px}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.stat strong{display:block;font:700 27px 'Playfair Display';margin-top:8px}.status{display:inline-block;border-radius:30px;padding:6px 10px;background:#e7f4ee;color:var(--green);font-size:11px;font-weight:700}.status.pending{background:#fff3dc;color:#9b6a16}.status.arrived{background:#e6effb;color:#245a94}
+label{display:block;font-size:11px;font-weight:700;color:#566473;margin:12px 0 6px}input,select,textarea{width:100%;border:1px solid #dce1e5;border-radius:9px;padding:11px 12px;font:14px 'DM Sans';background:white;color:var(--ink)}textarea{min-height:70px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}.full{grid-column:1/-1}.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:14px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:10px;color:var(--muted);text-transform:uppercase}.notice{background:#fff6e5;color:#805b18;padding:12px;border-radius:9px;font-size:12px;line-height:1.6;margin-top:12px}.error{background:#fff0ef;color:#a33;padding:11px;border-radius:9px;margin-top:12px}.success{background:#eaf7ef;color:#176b45;padding:11px;border-radius:9px;margin-top:12px}.timeline .event{padding:11px 0;border-bottom:1px solid var(--line)}.event b{font-size:13px}.event small{display:block;color:var(--muted);margin-top:4px}
+.tracking-map{height:320px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1}.map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}.map-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#c8a96b}.map-dot.dakar{background:#16845b}.map-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
+footer{background:var(--navy);color:#b8c4ce;padding:28px 20px;font-size:12px}
+.footer-inner{max-width:1120px;margin:auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:22px;align-items:start}
+.footer-title{color:#fff;font-weight:700;letter-spacing:1.5px;margin-bottom:9px}
+.footer-links{display:flex;flex-direction:column;gap:10px}.footer-links a,.footer-links button{color:#e4eaf0;text-decoration:none;background:transparent;border:0;padding:0;text-align:left;font:500 12px 'DM Sans';cursor:pointer}
+.footer-links a:hover,.footer-links button:hover{color:var(--gold)}.footer-copy{max-width:1120px;margin:22px auto 0;padding-top:15px;border-top:1px solid #ffffff22;text-align:center;color:#91a0ad;font-size:11px}
+@media(max-width:760px){.footer-inner{grid-template-columns:1fr;gap:18px}}
+@media(max-width:760px){.grid,.layout,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}header{align-items:flex-start;flex-direction:column}.hero{padding:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark">⚓</div><div><b>BOROM GUANGZHOU</b><small>TRACKING · CHINA TO SENEGAL</small></div></div>
+ <nav><button class="nav active" id="clientTab" onclick="showView('client')">Espace client</button><button class="nav" id="adminTab" onclick="showView('admin')">Administration</button></nav>
+</header>
+<main>
+ <section class="hero"><div class="eyebrow">SUIVI MARITIME</div><h1>De la Chine jusqu'à Dakar.</h1><p>Connectez-vous pour consulter les informations de vos conteneurs, leur dernière position communiquée et l'historique des étapes de transport.</p></section>
+ <section id="clientView" class="section">
+  <div id="clientLogin" class="card" style="max-width:470px;margin:auto">
+   <h2>Connexion client</h2><p class="muted">Utilisez l'adresse e-mail et le mot de passe transmis par Borom Guangzhou.</p>
+   <label>Adresse e-mail</label><input id="clientEmail" type="email" autocomplete="username">
+   <label>Mot de passe</label><input id="clientPassword" type="password" autocomplete="current-password">
+   <button class="primary" style="width:100%;margin-top:14px" onclick="login('client')">Se connecter</button>
+  </div>
+  <div id="clientPanel" class="hidden">
+   <div class="sectionhead"><h2>Mes conteneurs</h2><button class="secondary" onclick="logout()">Se déconnecter</button></div>
+   <div class="card"><label>Code de suivi</label><input id="clientCode" placeholder="Ex. BG-2026-0001"><button class="primary" style="margin-top:10px" onclick="trackMine()">Consulter mon suivi</button></div>
+   <div id="clientResult" class="section"></div>
+  </div>
+ </section>
+ <section id="adminView" class="section hidden">
+  <div id="adminLogin" class="card" style="max-width:470px;margin:auto">
+   <h2>Accès administrateur</h2><p class="muted">Connectez-vous avec le compte administrateur créé dans Supabase.</p>
+   <label>Adresse e-mail</label><input id="adminEmail" type="email" autocomplete="username">
+   <label>Mot de passe</label><input id="adminPassword" type="password" autocomplete="current-password">
+   <button class="primary" style="width:100%;margin-top:14px" onclick="login('admin')">Se connecter</button>
+  </div>
+  <div id="adminPanel" class="hidden">
+   <div class="sectionhead"><div><h2>Tableau de bord</h2><p class="muted">Les modifications sont enregistrées dans Supabase.</p></div><button class="secondary" onclick="logout()">Se déconnecter</button></div>
+   <div class="grid">
+    <div class="card stat"><span class="muted">Conteneurs</span><strong id="totalCount">0</strong></div>
+    <div class="card stat"><span class="muted">En transit</span><strong id="transitCount">0</strong></div>
+    <div class="card stat"><span class="muted">Arrivés à Dakar</span><strong id="arrivedCount">0</strong></div>
+   </div>
+   <div class="layout section">
+    <div class="card">
+     <h3>Ajouter / modifier un conteneur</h3>
+     <form id="shipmentForm" onsubmit="saveShipment(event)">
+      <div class="formgrid">
+       <div><label>Code de suivi *</label><input id="fCode" required placeholder="BG-2026-0002"></div>
+       <div><label>Client *</label><select id="fCustomer" required></select></div>
+       <div><label>Numéro du conteneur</label><input id="fContainer"></div>
+       <div><label>Navire</label><input id="fVessel" placeholder="Nom du navire"></div>
+       <div><label>Numéro IMO</label><input id="fIMO" inputmode="numeric" placeholder="7 chiffres si connu"></div>
+       <div><label>Numéro MMSI</label><input id="fMMSI" inputmode="numeric" placeholder="9 chiffres si connu"></div>
+       <div><label>Statut</label><select id="fStatus"><option value="pending">En préparation</option><option value="transit">En transit</option><option value="arrived">Arrivé à Dakar</option></select></div>
+       <div><label>Dernière position connue *</label><input id="fLocation" required placeholder="Ex. Port de Singapour"></div>
+       <div><label>Port / terminal</label><input id="fPort"></div>
+       <div><label>Arrivée estimée à Dakar</label><input id="fEta" type="date"></div>
+       <div><label>Latitude (facultatif)</label><input id="fLat" type="number" step="any"></div>
+       <div><label>Longitude (facultatif)</label><input id="fLng" type="number" step="any"></div>
+       <div class="full"><label>Note de suivi</label><textarea id="fNote" placeholder="Ex. Dernière position communiquée par le transporteur."></textarea></div>
+      </div>
+      <button class="primary" type="submit" style="width:100%;margin-top:15px">Enregistrer</button>
+      <button class="secondary hidden" type="button" id="cancelEdit" onclick="resetForm()" style="width:100%;margin-top:8px">Annuler</button>
+     </form>
+     <div class="notice">Les numéros IMO et MMSI permettent d'identifier le navire. Leur saisie seule n'active pas encore le suivi AIS automatique : une source AIS et une clé API sécurisée côté serveur seront nécessaires. Ne placez jamais une clé secrète AIS dans cette page.</div>
+    </div>
+    <div class="card">
+     <h3>Conteneurs enregistrés</h3><div class="tablewrap"><table><thead><tr><th>Code</th><th>Client</th><th>Position</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="shipmentRows"></tbody></table></div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <div id="message" aria-live="polite"></div>
+</main>
+<footer>
+ <div class="footer-inner">
+  <div><div class="footer-title">BOROM GUANGZHOU</div><div>Suivi maritime · Importation et transport entre la Chine et le Sénégal.</div></div>
+  <div><div class="footer-title">CONTACT</div><div class="footer-links"><a href="tel:+221711261483">Téléphone : +221 71 126 14 83</a><a href="https://wa.me/221711261483" target="_blank" rel="noopener">Contacter sur WhatsApp</a></div></div>
+  <div><div class="footer-title">LIENS UTILES</div><div class="footer-links"><a href="https://cbf-guangzhou.com/" target="_blank" rel="noopener">Site officiel Cheikh Baye Fall</a><button type="button" onclick="shareTrackingSite()">↗ Partager ce site</button></div></div>
+ </div>
+ <div class="footer-copy">© <span id="footerYear"></span> Borom Guangzhou Tracking · Chine → Sénégal · Les positions affichées dépendent des données de transport disponibles.</div>
+</footer>
+<script>
+const SUPABASE_URL = "https://pipzdnodtepaavgldmix.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_RiJRWdKkEEL0lKtbQz3e0g_Ke6m_q8v";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser=null, currentRole=null, editingId=null, cachedShipments=[];
+document.getElementById('footerYear').textContent=new Date().getFullYear();
+async function shareTrackingSite(){const shareData={title:'Borom Guangzhou Tracking',text:'Suivez votre conteneur avec Borom Guangzhou.',url:location.href};try{if(navigator.share){await navigator.share(shareData);}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(location.href);msg('Lien du site copié. Vous pouvez le partager.', 'success');}else{window.prompt('Copiez le lien du site :',location.href);}}catch(e){if(e?.name!=='AbortError')msg('Le partage n’a pas pu être ouvert. Copiez le lien depuis la barre d’adresse.');}}
+
+function msg(text,type='error'){const el=document.getElementById('message');el.className=type;el.textContent=text;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+function clearMsg(){const el=document.getElementById('message');el.className='';el.textContent='';}
+function showView(view){document.getElementById('clientView').classList.toggle('hidden',view!=='client');document.getElementById('adminView').classList.toggle('hidden',view!=='admin');document.getElementById('clientTab').classList.toggle('active',view==='client');document.getElementById('adminTab').classList.toggle('active',view==='admin');clearMsg();}
+function statusLabel(s){return s==='arrived'?'Arrivé à Dakar':s==='pending'?'En préparation':'En transit';}
+function fmt(v){if(!v)return 'Non renseignée';return new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function login(kind){
+ clearMsg();
+ const email=document.getElementById(kind==='admin'?'adminEmail':'clientEmail').value.trim();
+ const password=document.getElementById(kind==='admin'?'adminPassword':'clientPassword').value;
+ if(!email||!password){msg('Renseignez votre adresse e-mail et votre mot de passe.');return;}
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg('Connexion impossible : '+error.message);return;}
+ currentUser=data.user;
+ const {data:profile,error:profileError}=await db.from('profiles').select('role,full_name').eq('user_id',currentUser.id).single();
+ if(profileError||!profile){await db.auth.signOut();currentUser=null;msg("Profil introuvable. Contactez l'administrateur.");return;}
+ currentRole=profile.role;
+ if(kind==='admin'&&currentRole!=='admin'){await db.auth.signOut();currentUser=null;currentRole=null;msg("Ce compte n'a pas le rôle administrateur.");return;}
+ if(kind==='client'&&currentRole!=='client'){await db.auth.signOut();currentUser=null;currentRole=null;msg("Utilisez l'espace Administration pour ce compte.");return;}
+ await refreshSessionUI();
+}
+async function refreshSessionUI(){
+ clearMsg();
+ document.getElementById('clientLogin').classList.toggle('hidden',!!currentUser&&currentRole==='client');
+ document.getElementById('clientPanel').classList.toggle('hidden',!(currentUser&&currentRole==='client'));
+ document.getElementById('adminLogin').classList.toggle('hidden',!!currentUser&&currentRole==='admin');
+ document.getElementById('adminPanel').classList.toggle('hidden',!(currentUser&&currentRole==='admin'));
+ if(currentRole==='admin')await loadAdmin();
+ if(currentRole==='client')document.getElementById('clientResult').innerHTML='<div class="card"><p class="muted">Saisissez le code de suivi qui vous a été communiqué.</p></div>';
+}
+async function logout(){await db.auth.signOut();currentUser=null;currentRole=null;cachedShipments=[];document.getElementById('clientLogin').classList.remove('hidden');document.getElementById('clientPanel').classList.add('hidden');document.getElementById('adminLogin').classList.remove('hidden');document.getElementById('adminPanel').classList.add('hidden');clearMsg();}
+async function loadAdmin(){
+ const {data:customers,error:cErr}=await db.from('customers').select('id,full_name,email').order('full_name');
+ if(cErr){msg('Impossible de charger les clients : '+cErr.message);return;}
+ const sel=document.getElementById('fCustomer');
+ sel.innerHTML=customers.map(c=>`<option value="${c.id}">${esc(c.full_name)}${c.email?' — '+esc(c.email):''}</option>`).join('');
+ if(!customers.length)sel.innerHTML='<option value="">Aucun client associé — voir le guide README</option>';
+ const {data,error}=await db.from('containers').select('id,tracking_code,customer_id,container_number,vessel_name,imo_number,mmsi_number,status,last_known_location,last_known_lat,last_known_lng,position_updated_at,eta_dakar,port,customers(full_name)').order('created_at',{ascending:false});
+ if(error){msg('Impossible de charger les conteneurs : '+error.message);return;}
+ cachedShipments=data||[];
+ document.getElementById('totalCount').textContent=cachedShipments.length;
+ document.getElementById('transitCount').textContent=cachedShipments.filter(x=>x.status==='transit').length;
+ document.getElementById('arrivedCount').textContent=cachedShipments.filter(x=>x.status==='arrived').length;
+ document.getElementById('shipmentRows').innerHTML=cachedShipments.map(s=>`<tr><td><b>${esc(s.tracking_code)}</b></td><td>${esc(s.customers?.full_name||'—')}</td><td>${esc(s.last_known_location||'—')}<br><small>IMO : ${esc(s.imo_number||'—')} · MMSI : ${esc(s.mmsi_number||'—')}</small></td><td>${statusLabel(s.status)}</td><td><button class="secondary" onclick="editShipment('${s.id}')">Modifier</button> <button class="danger" onclick="deleteShipment('${s.id}')">Supprimer</button></td></tr>`).join('')||'<tr><td colspan="5">Aucun conteneur enregistré.</td></tr>';
+}
+async function saveShipment(e){
+ e.preventDefault();clearMsg();
+ const code=document.getElementById('fCode').value.trim().toUpperCase();
+ const customerId=document.getElementById('fCustomer').value;
+ if(!customerId){msg("Aucun client n'est associé. Créez d'abord son compte et sa fiche client en suivant le README.");return;}
+ const payload={tracking_code:code,customer_id:customerId,container_number:document.getElementById('fContainer').value.trim()||null,vessel_name:document.getElementById('fVessel').value.trim()||null,imo_number:document.getElementById('fIMO').value.trim()||null,mmsi_number:document.getElementById('fMMSI').value.trim()||null,status:document.getElementById('fStatus').value,last_known_location:document.getElementById('fLocation').value.trim(),last_known_lat:document.getElementById('fLat').value?Number(document.getElementById('fLat').value):null,last_known_lng:document.getElementById('fLng').value?Number(document.getElementById('fLng').value):null,position_updated_at:new Date().toISOString(),eta_dakar:document.getElementById('fEta').value||null,port:document.getElementById('fPort').value.trim()||null};
+ let result;
+ if(editingId)result=await db.from('containers').update(payload).eq('id',editingId);
+ else result=await db.from('containers').insert(payload).select('id').single();
+ if(result.error){msg("Enregistrement impossible : "+result.error.message);return;}
+ const containerId=editingId||result.data.id;
+ const note=document.getElementById('fNote').value.trim()||'Mise à jour : '+statusLabel(payload.status);
+ const ev=await db.from('tracking_events').insert({container_id:containerId,location:payload.last_known_location,status:payload.status,description:note,event_date:new Date().toISOString()});
+ if(ev.error){msg("Conteneur enregistré, mais l'historique n'a pas été ajouté : "+ev.error.message);return;}
+ resetForm();await loadAdmin();msg('Conteneur enregistré dans Supabase.','success');
+}
+function editShipment(id){
+ const s=cachedShipments.find(x=>x.id===id);if(!s)return;editingId=id;
+ document.getElementById('fCode').value=s.tracking_code;document.getElementById('fCode').readOnly=true;
+ document.getElementById('fCustomer').value=s.customer_id;
+ document.getElementById('fContainer').value=s.container_number||'';
+ document.getElementById('fVessel').value=s.vessel_name||'';
+ document.getElementById('fIMO').value=s.imo_number||'';
+ document.getElementById('fMMSI').value=s.mmsi_number||'';
+ document.getElementById('fStatus').value=s.status;
+ document.getElementById('fLocation').value=s.last_known_location||'';
+ document.getElementById('fPort').value=s.port||'';
+ document.getElementById('fEta').value=s.eta_dakar||'';
+ document.getElementById('fLat').value=s.last_known_lat??'';
+ document.getElementById('fLng').value=s.last_known_lng??'';
+ document.getElementById('fNote').value='';document.getElementById('cancelEdit').classList.remove('hidden');
+ document.getElementById('shipmentForm').scrollIntoView({behavior:'smooth'});
+}
+function resetForm(){editingId=null;document.getElementById('shipmentForm').reset();document.getElementById('fCode').readOnly=false;document.getElementById('cancelEdit').classList.add('hidden');}
+async function deleteShipment(id){if(!confirm('Supprimer ce conteneur et son historique ?'))return;const {error}=await db.from('containers').delete().eq('id',id);if(error){msg('Suppression impossible : '+error.message);return;}await loadAdmin();msg('Conteneur supprimé.','success');}
+
+function initShipmentMap(shipment){
+ const mapEl=document.getElementById('shipmentMap');if(!mapEl||!window.L)return;
+ const dakar=[14.7167,-17.4677];
+ const lat=Number(shipment.last_known_lat),lng=Number(shipment.last_known_lng);
+ const hasPosition=shipment.last_known_lat!==null&&shipment.last_known_lng!==null&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
+ const map=L.map(mapEl,{scrollWheelZoom:false}).setView(hasPosition?[lat,lng]:dakar,hasPosition?4:5);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+ L.marker(dakar).addTo(map).bindPopup('<b>Dakar</b><br>Destination');
+ if(hasPosition){
+  L.marker([lat,lng]).addTo(map).bindPopup('<b>Dernière position connue</b><br>'+esc(shipment.last_known_location||'Position communiquée'));
+  L.polyline([[lat,lng],dakar],{color:'#c8a96b',weight:3,dashArray:'8 9'}).addTo(map);
+  map.fitBounds([[lat,lng],dakar],{padding:[28,28],maxZoom:6});
+  document.getElementById('mapNote').textContent='La ligne en pointillés indique uniquement une liaison indicative vers Dakar. Elle ne représente pas la route réelle du navire.';
+ }else{
+  document.getElementById('mapNote').textContent='La destination Dakar est affichée. La position du navire apparaîtra ici lorsque des coordonnées GPS seront renseignées dans l’espace administration.';
+ }
+ setTimeout(()=>map.invalidateSize(),150);
+}
+
+async function trackMine(){
+ clearMsg();const code=document.getElementById('clientCode').value.trim().toUpperCase();if(!code){msg('Saisissez votre code de suivi.');return;}
+ const {data:customers,error:cErr}=await db.from('customers').select('id').eq('user_id',currentUser.id);
+ if(cErr||!customers?.length){msg("Aucun dossier client n'est associé à ce compte. Contactez Borom Guangzhou.");return;}
+ const ids=customers.map(c=>c.id);
+ const {data:shipment,error}=await db.from('containers').select('id,tracking_code,container_number,vessel_name,status,last_known_location,last_known_lat,last_known_lng,position_updated_at,eta_dakar,port').in('customer_id',ids).eq('tracking_code',code).maybeSingle();
+ if(error||!shipment){document.getElementById('clientResult').innerHTML='<div class="card"><h3>Code introuvable</h3><p class="muted">Vérifiez votre code ou contactez Borom Guangzhou.</p></div>';return;}
+ const {data:events}=await db.from('tracking_events').select('location,status,description,event_date').eq('container_id',shipment.id).order('event_date',{ascending:false});
+ const eta=shipment.eta_dakar?new Date(shipment.eta_dakar+'T00:00:00').toLocaleDateString('fr-FR',{dateStyle:'long'}):'Non communiquée';
+ document.getElementById('clientResult').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">DOSSIER DE SUIVI</div><h2>${esc(shipment.tracking_code)}</h2><p class="muted">Conteneur : ${esc(shipment.container_number||'Non renseigné')}</p></div><span class="status ${esc(shipment.status)}">${statusLabel(shipment.status)}</span></div><div class="grid"><div><small class="muted">Dernière position connue</small><p><b>${esc(shipment.last_known_location||'Non renseignée')}</b></p></div><div><small class="muted">Port / terminal</small><p><b>${esc(shipment.port||'Non renseigné')}</b></p></div><div><small class="muted">Navire</small><p><b>${esc(shipment.vessel_name||'Non renseigné')}</b></p></div><div><small class="muted">Arrivée estimée</small><p><b>${eta}</b></p></div></div><p class="muted">Dernière mise à jour : ${fmt(shipment.position_updated_at)}. Position communiquée, pas GPS en direct.</p><div class="section"><h3>Carte du suivi maritime</h3><div class="map-legend"><span><i class="map-dot"></i>Dernière position connue</span><span><i class="map-dot dakar"></i>Dakar, destination</span></div><div id="shipmentMap" class="tracking-map"></div><p id="mapNote" class="map-note"></p></div><div class="timeline"><h3>Historique du transport</h3>${(events||[]).map(e=>`<div class="event"><b>${esc(e.location)}</b><small>${esc(e.description||statusLabel(e.status))} · ${fmt(e.event_date)}</small></div>`).join('')||'<p class="muted">Aucun événement enregistré.</p>'}</div></div>`;
+ initShipmentMap(shipment);
+}
+db.auth.getSession().then(async({data})=>{
+ if(data.session){currentUser=data.session.user;const{data:p}=await db.from('profiles').select('role').eq('user_id',currentUser.id).single();currentRole=p?.role||null;await refreshSessionUI();}
+});
+showView('client');
+</script>
+</body></html>
